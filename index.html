@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Badr Peptide Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#080807;
+  --bg2:#12100e;
+  --card:rgba(24,22,19,.94);
+  --card2:rgba(35,30,25,.92);
+  --soft:rgba(255,255,255,.055);
+  --line:rgba(245,239,227,.13);
+  --ivory:#f6efe3;
+  --muted:#b8aa99;
+  --muted2:#817668;
+  --gold:#c9a45c;
+  --gold2:#f0d28a;
+  --red:#a33434;
+  --green:#4fb477;
+  --blue:#4f8cff;
+  --shadow:0 18px 48px rgba(0,0,0,.32);
+  --radius:22px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;
+}
+body.light{
+  --bg:#f4efe6;
+  --bg2:#fffaf0;
+  --card:rgba(255,248,236,.96);
+  --card2:rgba(244,232,214,.98);
+  --soft:rgba(20,15,10,.055);
+  --line:rgba(22,17,12,.14);
+  --ivory:#17110c;
+  --muted:#5e554b;
+  --muted2:#877a6d;
+  --shadow:0 14px 34px rgba(80,58,35,.13);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;font-family:var(--font);color:var(--ivory);
+  background:radial-gradient(circle at 10% 0%,rgba(201,164,92,.18),transparent 35%),radial-gradient(circle at 92% 10%,rgba(163,52,52,.20),transparent 34%),linear-gradient(145deg,var(--bg),var(--bg2));
+  padding-bottom:calc(92px + var(--safe-bottom));overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:15px;padding:12px 13px;outline:none;color:var(--ivory)}
+select option{background:#171513;color:#f6efe3}
+textarea{min-height:84px;resize:vertical}
+label{display:block;margin:0 0 7px 2px;color:var(--muted);font-size:12px;font-weight:850;letter-spacing:.02em}
+.app{width:min(1120px,100%);margin:0 auto;padding:16px 14px 30px}
+.topbar{position:sticky;top:0;z-index:30;margin:-16px -14px 12px;padding:13px 14px 10px;background:linear-gradient(180deg,rgba(8,8,7,.95),rgba(8,8,7,.72),transparent);backdrop-filter:blur(16px)}
+body.light .topbar{background:linear-gradient(180deg,rgba(244,239,230,.96),rgba(244,239,230,.75),transparent)}
+.brandRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:41px;height:41px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),#8c2e2e);color:#0c0905;font-weight:950;box-shadow:0 13px 28px rgba(201,164,92,.25);flex:0 0 auto}
+h1{margin:0;font-size:20px;line-height:1.05;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subline{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.todayBadge{border:1px solid rgba(201,164,92,.36);border-radius:999px;padding:7px 10px;color:var(--gold2);font-size:12px;font-weight:850;background:rgba(201,164,92,.10);white-space:nowrap}
+.errorBox{display:none;margin-top:10px;padding:12px;border-radius:16px;border:1px solid rgba(220,80,80,.55);background:rgba(163,52,52,.16);color:#ffd4d4;white-space:pre-wrap;font-size:13px}
+.section{display:none;animation:fade .2s ease both}.section.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:12px}.grid2,.grid3,.grid4{display:grid;gap:12px}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}.app{padding-inline:20px}.topbar{margin-inline:-20px;padding-inline:20px}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02)),var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;overflow:hidden}
+.cardHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.cardHead h2,.cardHead h3{margin:0;font-size:16px;letter-spacing:-.025em}.cardHead p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+.btnRow{display:flex;flex-wrap:wrap;gap:8px}.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:900;color:var(--ivory)}.btn.primary{background:linear-gradient(145deg,var(--gold),#8d6a2e);color:#0f0c08}.btn.danger{background:rgba(163,52,52,.16);border-color:rgba(220,80,80,.36);color:#ffd1d1}.btn.small{min-height:34px;padding:7px 10px;font-size:12px;border-radius:12px}.btn.ghost{background:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 9px;color:var(--muted);background:var(--soft);font-size:11px;font-weight:850;white-space:nowrap;text-transform:capitalize}.pill.green{color:#b8f4ce;border-color:rgba(79,180,119,.36);background:rgba(79,180,119,.1)}.pill.gold{color:var(--gold2);border-color:rgba(201,164,92,.36);background:rgba(201,164,92,.1)}.pill.blue{color:#d7e6ff;border-color:rgba(79,140,255,.35);background:rgba(79,140,255,.1)}.pill.red{color:#ffd2d2;border-color:rgba(220,80,80,.35);background:rgba(220,80,80,.1)}
+.bottomNav{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 9px calc(8px + var(--safe-bottom));border-top:1px solid var(--line);background:rgba(8,8,7,.86);backdrop-filter:blur(22px)}body.light .bottomNav{background:rgba(244,239,230,.88)}.navBtn{min-height:54px;border-radius:18px;background:transparent;color:var(--muted);font-size:10px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.navBtn span{font-size:17px}.navBtn.active{color:var(--gold2);background:rgba(201,164,92,.12);border:1px solid rgba(201,164,92,.25)}
+.heroStats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:760px){.heroStats{grid-template-columns:repeat(4,1fr)}}
+.stat{min-height:106px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.023));padding:14px}.stat .k{font-size:11px;font-weight:950;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}.stat .v{margin-top:10px;font-size:27px;font-weight:950;letter-spacing:-.055em;line-height:1}.stat .s{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.25}.stat.gold{border-color:rgba(201,164,92,.34);background:linear-gradient(145deg,rgba(201,164,92,.13),rgba(255,255,255,.025))}
+.nextDoseCard{border:1px solid rgba(201,164,92,.34);background:linear-gradient(145deg,rgba(201,164,92,.12),rgba(163,52,52,.055)),var(--card);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}.nextDoseCard h2{margin:0;font-size:15px;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}.nextMain{margin-top:9px;font-size:24px;font-weight:950;letter-spacing:-.04em}.nextSub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.35}
+.calendarHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendarHead h2{margin:0;font-size:18px;letter-spacing:-.03em}.calendarGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dow{text-align:center;color:var(--muted2);font-size:10px;font-weight:950;text-transform:uppercase;padding:4px 0}.day{min-height:70px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.035);padding:7px 6px;position:relative;overflow:hidden}.day.muted{opacity:.34}.day.today{border-color:rgba(201,164,92,.8);background:rgba(201,164,92,.08)}.dayNum{font-size:12px;font-weight:950}.doseLabel{margin-top:5px;display:block;width:100%;border-radius:8px;padding:2px 4px;font-size:9px;line-height:1.15;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doseLabel.taken{background:rgba(79,180,119,.18);color:#adf2c9}.doseLabel.planned{background:rgba(201,164,92,.13);color:var(--gold2)}.doseLabel.missed{background:rgba(220,80,80,.13);color:#ffd1d1}.doseLabel.extra{background:rgba(79,140,255,.14);color:#d9e7ff}.moreLabel{position:absolute;right:6px;bottom:5px;font-size:9px;color:var(--muted);font-weight:900}.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;color:var(--muted);font-size:11px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.item{border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.035);padding:12px}.itemTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.item strong{display:block;font-size:14px}.item small{display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.38}.empty{border:1px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.03);padding:18px;color:var(--muted);font-size:13px;line-height:1.4}.list{display:grid;gap:9px}
+.metaGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}@media(min-width:760px){.metaGrid{grid-template-columns:repeat(4,1fr)}}.meta{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:9px}.meta b{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.meta span{font-size:13px;font-weight:900}
+.searchBar{display:grid;gap:8px;margin-bottom:12px}@media(min-width:760px){.searchBar{grid-template-columns:1fr 160px 160px}}
+.phaseBox{border:1px solid rgba(201,164,92,.24);border-radius:18px;background:rgba(201,164,92,.055);padding:12px;margin-bottom:10px}.phaseHeader{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.field{margin-bottom:11px}.timeline{display:grid;gap:8px}.tl{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);padding:10px}.tl.active{border-color:rgba(201,164,92,.55);background:rgba(201,164,92,.09)}.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red))}.chartWrap{height:240px}.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}@media(min-width:760px){.gallery{grid-template-columns:repeat(4,1fr)}}.pic{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.035)}.pic img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}.pic div{padding:8px;color:var(--muted);font-size:11px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:9px}.compare img{width:100%;aspect-ratio:1/1.2;object-fit:cover;border-radius:16px;border:1px solid var(--line)}.safeNote{border-left:4px solid var(--gold);padding:12px;border-radius:16px;background:rgba(201,164,92,.08);color:var(--muted);font-size:13px;line-height:1.45}.toast{position:fixed;z-index:100;left:14px;right:14px;bottom:calc(88px + var(--safe-bottom));display:none;padding:12px 14px;border-radius:16px;border:1px solid rgba(201,164,92,.36);background:rgba(18,16,14,.96);color:var(--gold2);box-shadow:var(--shadow);font-size:13px;font-weight:850}body.light .toast{background:rgba(255,248,236,.96)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brandRow">
+      <div class="brand"><div class="logo">BM</div><div><h1>Badr Peptide Tracker</h1><div class="subline">Clean peptide cycle tracker for Badr Mehssar</div></div></div>
+      <div class="todayBadge" id="todayBadge"></div>
+    </div>
+    <div id="errorBox" class="errorBox"></div>
+    <noscript><div class="errorBox" style="display:block">JavaScript is disabled. This app needs JavaScript to run.</div></noscript>
+  </div>
+
+  <section id="dashboard" class="section active">
+    <div class="grid">
+      <div class="card">
+        <div class="calendarHead">
+          <button class="btn small" id="prevMonth">←</button>
+          <div><h2 id="monthTitle">Calendar</h2><div class="subline">Taken days show peptide name and dose.</div></div>
+          <button class="btn small" id="nextMonth">→</button>
+        </div>
+        <div class="calendarGrid" id="dowGrid"></div>
+        <div class="calendarGrid" id="calendarGrid"></div>
+        <div class="legend"><span><i style="background:var(--green)"></i>Taken</span><span><i style="background:var(--gold)"></i>Planned</span><span><i style="background:var(--red)"></i>Missed</span><span><i style="background:var(--blue)"></i>Extra</span></div>
+      </div>
+
+      <div class="heroStats" id="essentialStats"></div>
+      <div id="nextDoseBlock"></div>
+
+      <div class="card">
+        <div class="cardHead"><div><h2>Cycles</h2><p>Only the useful overview: consumed, cost, remaining, end or ongoing.</p></div></div>
+        <div class="list" id="cleanCycleOverview"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cycles" class="section">
+    <div class="grid">
+      <div class="card">
+        <div class="cardHead"><div><h2>Cycle builder</h2><p>Add or edit peptide cycles and dose phases.</p></div><button class="btn small ghost" id="resetCycleForm" type="button">Reset</button></div>
+        <form id="cycleForm">
+          <input type="hidden" id="cycleId" />
+          <div class="grid2">
+            <div class="field"><label>Peptide name</label><input id="peptideName" required placeholder="BPC-157" /></div>
+            <div class="field"><label>Cycle name</label><input id="cycleName" required placeholder="Recovery cycle" /></div>
+            <div class="field"><label>Start date</label><input id="startDate" type="date" required /></div>
+            <div class="field"><label>Protocol type</label><select id="protocolType"><option value="fixed">Fixed cycle with break</option><option value="ongoing">Ongoing / no planned end</option></select></div>
+            <div class="field"><label>Break after cycle in weeks</label><input id="breakWeeks" type="number" min="0" step="1" value="4" /></div>
+            <div class="field"><label>Price per 10 mg (€)</label><input id="pricePer10mg" type="number" min="0" step="0.01" placeholder="80" /></div>
+            <div class="field"><label>Supplier / source</label><input id="supplier" placeholder="Supplier" /></div>
+            <div class="field"><label>Goal</label><select id="goal"><option>fat loss</option><option>recovery</option><option>muscle gain</option><option>sleep</option><option>anti-aging</option><option>injury</option><option>other</option></select></div>
+            <div class="field"><label>Status</label><select id="status"><option>planned</option><option selected>active</option><option>paused</option><option>completed</option></select></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Remarques / notes</label><textarea id="cycleNotes"></textarea></div>
+            <div class="field"><label>Side effects noticed</label><textarea id="cycleSideEffects"></textarea></div>
+            <div class="field"><label>Benefits noticed</label><textarea id="cycleBenefits"></textarea></div>
+            <div class="field"><label>Upload progress pictures</label><input id="cyclePictures" type="file" accept="image/*" multiple /><div class="subline">Saved locally on this device.</div></div>
+          </div>
+          <div class="card" style="box-shadow:none;padding:12px;margin:8px 0 12px;background:rgba(255,255,255,.025)">
+            <div class="cardHead"><div><h3>Dose phases</h3><p>Example: 250 mcg for 2 weeks, then 500 mcg for 4 weeks.</p></div><button class="btn small" id="addPhase" type="button">+ Phase</button></div>
+            <div id="phaseList"></div>
+          </div>
+          <div class="btnRow"><button class="btn primary" type="submit">Save cycle</button><button class="btn" type="button" id="reloadSamples1">Reload sample data</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="cardHead"><div><h2>Cycle list</h2><p>Edit, delete, complete or log a dose.</p></div></div>
+        <div class="searchBar"><input id="cycleSearch" placeholder="Search cycles..." /><select id="cycleFilter"><option value="all">All statuses</option><option>planned</option><option>active</option><option>paused</option><option>completed</option></select><select id="cycleSort"><option value="date">Sort by date</option><option value="ending">Ending soon</option><option value="cost">Cost used</option><option value="name">Name</option><option value="status">Status</option></select></div>
+        <div class="list" id="cycleList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planner" class="section">
+    <div class="grid">
+      <div class="card"><div class="cardHead"><div><h2>Planner</h2><p>Phase timeline, end date, break and restart-ready date.</p></div></div><div class="list" id="plannerList"></div></div>
+      <div class="card"><div class="cardHead"><div><h2>Cost by peptide</h2><p>Used cost calculated from logged mg/mcg doses.</p></div></div><div class="chartWrap"><canvas id="costChart"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="log" class="section">
+    <div class="grid">
+      <div class="card">
+        <div class="cardHead"><div><h2>Dose log</h2><p>Select date and cycle; dose auto-fills from the active phase.</p></div></div>
+        <form id="logForm">
+          <input type="hidden" id="logId" />
+          <div class="grid2">
+            <div class="field"><label>Date</label><input id="logDate" type="date" required /></div>
+            <div class="field"><label>Time</label><input id="logTime" type="time" required /></div>
+            <div class="field"><label>Peptide / cycle</label><select id="logCycle" required></select></div>
+            <div class="field"><label>Current phase</label><input id="logPhase" readonly /></div>
+            <div class="field"><label>Dose amount</label><input id="logDose" type="number" step="0.001" /></div>
+            <div class="field"><label>Unit</label><select id="logUnit"><option>mcg</option><option>mg</option><option>IU</option><option>ml</option><option>units</option></select></div>
+            <div class="field"><label>Feeling / notes</label><textarea id="logNotes"></textarea></div>
+            <div class="field"><label>Benefit score 0–10</label><input id="logBenefit" type="number" min="0" max="10" step="1" value="0" /></div>
+            <div class="field"><label>Side effects</label><input id="logSideEffects" placeholder="None, redness, fatigue..." /></div>
+            <div class="field"><label>Side effect severity 0–5</label><input id="logSeverity" type="number" min="0" max="5" step="1" value="0" /></div>
+          </div>
+          <div class="btnRow"><button class="btn primary" type="submit">Dose taken</button><button class="btn ghost" type="button" id="resetLogForm">Reset</button></div>
+        </form>
+      </div>
+      <div class="card"><div class="cardHead"><div><h2>Recent logs</h2><p>Logged doses only.</p></div></div><div class="list" id="doseLogList"></div></div>
+    </div>
+  </section>
+
+  <section id="progress" class="section">
+    <div class="grid">
+      <div class="card"><div class="cardHead"><div><h2>Progress pictures</h2><p>Local picture gallery.</p></div></div><form id="pictureForm"><div class="grid2"><div class="field"><label>Date</label><input id="picDate" type="date" required /></div><div class="field"><label>Linked cycle</label><select id="picCycle"></select></div><div class="field"><label>Picture</label><input id="picFile" type="file" accept="image/*" required /></div><div class="field"><label>Notes</label><textarea id="picNotes"></textarea></div></div><button class="btn primary" type="submit">Save picture</button></form></div>
+      <div class="card"><div class="cardHead"><div><h2>Before / after</h2><p>Earliest and latest picture.</p></div></div><div id="beforeAfter"></div></div>
+      <div class="card"><div class="cardHead"><div><h2>Gallery</h2></div></div><div class="gallery" id="progressGallery"></div></div>
+    </div>
+  </section>
+
+  <section id="settings" class="section">
+    <div class="grid">
+      <div class="card"><div class="cardHead"><div><h2>Analysis</h2><p>Simple tracking analysis for Badr.</p></div></div><div class="safeNote">This is a tracking insight, not medical advice. Discuss dosage, combinations, side effects, ongoing use and cycle length with a qualified medical professional.</div><div id="analysisText" style="margin-top:12px"></div></div>
+      <div class="card"><div class="cardHead"><div><h2>Data</h2><p>Backup, restore or reset.</p></div></div><div class="btnRow"><button class="btn primary" id="exportBtn">Export JSON</button><label class="btn" for="importFile" style="margin:0">Import JSON</label><input id="importFile" type="file" accept="application/json" style="display:none" /><button class="btn" id="reportBtn">Download report</button><button class="btn" id="themeBtn">Light / dark</button><button class="btn" id="reloadSamples2">Reload samples</button><button class="btn danger" id="clearBtn">Clear all</button></div></div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottomNav">
+  <button class="navBtn active" data-tab="dashboard"><span>📊</span>Dashboard</button>
+  <button class="navBtn" data-tab="cycles"><span>🧬</span>Cycles</button>
+  <button class="navBtn" data-tab="planner"><span>📅</span>Planner</button>
+  <button class="navBtn" data-tab="log"><span>💉</span>Log</button>
+  <button class="navBtn" data-tab="progress"><span>📷</span>Progress</button>
+  <button class="navBtn" data-tab="settings"><span>⚙️</span>Data</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "badrPeptideTracker_clean_essentials_2026";
+const $ = id => document.getElementById(id);
+let state;
+let currentMonth = new Date();
+let charts = {};
+
+window.addEventListener("error", e => showError(e.message + "\n" + (e.filename || "") + ":" + (e.lineno || "")));
+window.addEventListener("unhandledrejection", e => showError("Promise error: " + (e.reason?.message || e.reason)));
+function showError(msg){ const box=$("errorBox"); if(box){ box.style.display="block"; box.textContent="JavaScript error:\n"+msg; } }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast.timer); toast.timer=setTimeout(()=>t.style.display="none",2400); }
+function uid(){ return "id_"+Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function pad(n){ return String(n).padStart(2,"0"); }
+function toISO(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayISO(){ return toISO(new Date()); }
+function parseISO(iso){ const [y,m,d]=iso.split("-").map(Number); return new Date(y,m-1,d); }
+function addDays(date,days){ const d=new Date(date); d.setDate(d.getDate()+days); return d; }
+function addWeeksISO(iso,weeks){ return toISO(addDays(parseISO(iso),Number(weeks||0)*7)); }
+function diffDays(aISO,bISO){ return Math.round((parseISO(bISO)-parseISO(aISO))/86400000); }
+function fmtDate(iso){ return iso ? parseISO(iso).toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"}) : "—"; }
+function money(n){ return "€"+Number(n||0).toFixed(2); }
+function weekdayNameFromIndex(i){ return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][i]; }
+function mondayIndex(date){ return (date.getDay()+6)%7; }
+function escapeHTML(s){ return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+function amountToMg(amount,unit){ amount=Number(amount||0); if(unit==="mg") return amount; if(unit==="mcg") return amount/1000; return 0; }
+function unitSummary(obj){ const keys=Object.keys(obj||{}); if(!keys.length) return "0"; return keys.map(k=>`${Number(obj[k]).toFixed(k==="mg"?2:0)} ${k}`).join(" · "); }
+function cycleName(id){ const c=state.cycles.find(x=>x.id===id); return c ? c.peptideName+" · "+c.cycleName : "Unknown cycle"; }
+
+function sampleData(){
+  const now=new Date();
+  const c1={id:uid(),peptideName:"BPC-157",cycleName:"Recovery cycle",startDate:toISO(addDays(now,-18)),protocolType:"fixed",breakWeeks:4,pricePer10mg:80,supplier:"Sample source",goal:"recovery",status:"active",notes:"Sample clean setup.",sideEffects:"None.",benefits:"Recovery tracking.",phases:[
+    {id:uid(),label:"Intro",durationWeeks:2,doseAmount:250,doseUnit:"mcg",frequency:"5outof7",weekday:"Monday",time:"08:00",ongoing:false,note:""},
+    {id:uid(),label:"Main",durationWeeks:4,doseAmount:500,doseUnit:"mcg",frequency:"5outof7",weekday:"Monday",time:"08:00",ongoing:false,note:""}
+  ]};
+  const c2={id:uid(),peptideName:"TB-500",cycleName:"Weekly support",startDate:toISO(addDays(now,-8)),protocolType:"fixed",breakWeeks:4,pricePer10mg:100,supplier:"Sample source",goal:"injury",status:"active",notes:"Weekly exact Tuesday sample.",sideEffects:"None.",benefits:"",phases:[
+    {id:uid(),label:"Loading",durationWeeks:2,doseAmount:2.5,doseUnit:"mg",frequency:"weekly",weekday:"Tuesday",time:"09:00",ongoing:false,note:""},
+    {id:uid(),label:"Maintenance",durationWeeks:4,doseAmount:1,doseUnit:"mg",frequency:"weekly",weekday:"Tuesday",time:"09:00",ongoing:false,note:""}
+  ]};
+  const c3={id:uid(),peptideName:"CJC / IPA",cycleName:"Ongoing sleep baseline",startDate:toISO(addDays(now,-10)),protocolType:"ongoing",breakWeeks:0,pricePer10mg:120,supplier:"Sample source",goal:"sleep",status:"active",notes:"Ongoing sample; no end date shown.",sideEffects:"",benefits:"",phases:[
+    {id:uid(),label:"Intro",durationWeeks:2,doseAmount:100,doseUnit:"mcg",frequency:"3xweek",weekday:"Monday",time:"22:00",ongoing:false,note:""},
+    {id:uid(),label:"Ongoing",durationWeeks:4,doseAmount:100,doseUnit:"mcg",frequency:"5outof7",weekday:"Monday",time:"22:00",ongoing:true,note:""}
+  ]};
+  const cycles=[c1,c2,c3];
+  const logs=[];
+  cycles.forEach(c=>{
+    plannedDosesForCycle(c, toISO(addDays(now,-35)), todayISO()).forEach((p,i)=>{
+      if(i%2===0 || p.date===todayISO()) logs.push({id:uid(),cycleId:c.id,date:p.date,time:p.time,phaseId:p.phase.id,phaseLabel:p.phase.label,doseAmount:p.phase.doseAmount,doseUnit:p.phase.doseUnit,notes:"Sample taken dose",sideEffects:"",severity:0,benefit:7,manualExtra:false});
+    });
+  });
+  return {settings:{theme:"dark"},cycles,logs,pictures:[]};
+}
+function loadState(){
+  try{ const saved=localStorage.getItem(STORAGE_KEY); if(!saved){ state=sampleData(); saveState(); return; } state=JSON.parse(saved); if(!Array.isArray(state.cycles)) throw new Error("Invalid saved data"); state.settings ||= {theme:"dark"}; state.logs ||= []; state.pictures ||= []; }
+  catch(err){ showError("Could not load saved data. Sample data loaded.\n"+err.message); state=sampleData(); saveState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
+
+function phaseWindows(cycle){
+  const windows=[]; let cursor=cycle.startDate;
+  (cycle.phases||[]).forEach(phase=>{
+    const start=cursor; let end=null;
+    if(cycle.protocolType==="ongoing" && phase.ongoing){ end=null; }
+    else{ end=toISO(addDays(parseISO(start),Math.max(1,Number(phase.durationWeeks||1))*7-1)); cursor=toISO(addDays(parseISO(end),1)); }
+    windows.push({phase,start,end});
+  });
+  return windows;
+}
+function activePhaseOn(cycle,iso){ return phaseWindows(cycle).find(w=>iso>=w.start && (!w.end || iso<=w.end)); }
+function cycleEndDate(cycle){ if(cycle.protocolType==="ongoing") return null; const w=phaseWindows(cycle); return w.length ? w[w.length-1].end : null; }
+function breakInfo(cycle){ const end=cycleEndDate(cycle); if(!end) return {breakStart:null,breakEnd:null,restartReady:null}; const breakStart=toISO(addDays(parseISO(end),1)); const breakEnd=addWeeksISO(breakStart,cycle.breakWeeks); return {breakStart,breakEnd,restartReady:toISO(addDays(parseISO(breakEnd),1))}; }
+function plannedDatesForPhase(startISO,endISO,phase,horizonStart,horizonEnd){
+  const out=[]; const start=parseISO(startISO); const hardEnd=endISO ? parseISO(endISO) : parseISO(horizonEnd||toISO(addDays(new Date(),180)));
+  const from=horizonStart ? parseISO(horizonStart) : start; const loopStart = from > start ? from : start;
+  for(let d=new Date(loopStart); d<=hardEnd; d=addDays(d,1)){
+    const iso=toISO(d); const dow=weekdayNameFromIndex(d.getDay()); if(phase.frequency==="custom") continue;
+    if(phase.frequency==="daily") out.push({date:iso,time:phase.time,phase,occurrence:1});
+    if(phase.frequency==="2xday"){ out.push({date:iso,time:phase.time||"08:00",phase,occurrence:1}); out.push({date:iso,time:"20:00",phase,occurrence:2}); }
+    if(phase.frequency==="5outof7" && mondayIndex(d)<=4) out.push({date:iso,time:phase.time,phase,occurrence:1});
+    if(phase.frequency==="3xweek" && ["Monday","Wednesday","Friday"].includes(dow)) out.push({date:iso,time:phase.time,phase,occurrence:1});
+    if(phase.frequency==="weekly" && dow===phase.weekday) out.push({date:iso,time:phase.time,phase,occurrence:1});
+  }
+  return out;
+}
+function plannedDosesForCycle(cycle,horizonStart=null,horizonEnd=null){
+  let out=[]; phaseWindows(cycle).forEach(w=>{ out=out.concat(plannedDatesForPhase(w.start,w.end,w.phase,horizonStart,horizonEnd).map(p=>({...p,cycleId:cycle.id,cycle}))); }); return out;
+}
+function plannedForDate(iso){ return state.cycles.filter(c=>c.status==="active"||c.status==="planned").flatMap(c=>plannedDosesForCycle(c,iso,iso)).filter(p=>p.date===iso); }
+function logsForDate(iso){ return state.logs.filter(l=>l.date===iso); }
+function cycleLogs(cycle){ return state.logs.filter(l=>l.cycleId===cycle.id); }
+function isPlannedLogged(planned){ return state.logs.some(l=>l.cycleId===planned.cycleId && l.date===planned.date && !l.manualExtra); }
+function frequencyLabel(p){ return ({daily:"daily","2xday":"2x/day","5outof7":"5 out of 7","3xweek":"3x/week",weekly:"weekly on "+(p.weekday||"selected day"),custom:"manual"})[p.frequency] || p.frequency; }
+function logCost(l){ const c=state.cycles.find(x=>x.id===l.cycleId); return (amountToMg(l.doseAmount,l.doseUnit)/10)*Number(c?.pricePer10mg||0); }
+function plannedCost(p){ return (amountToMg(p.phase.doseAmount,p.phase.doseUnit)/10)*Number(p.cycle.pricePer10mg||0); }
+function remainingPlanned(cycle){
+  const horizonEnd=cycle.protocolType==="ongoing" ? toISO(addDays(new Date(),180)) : null;
+  return plannedDosesForCycle(cycle,null,horizonEnd).filter(p=>!isPlannedLogged(p));
+}
+function totals(){
+  const takenMg=state.logs.reduce((s,l)=>s+amountToMg(l.doseAmount,l.doseUnit),0);
+  const costUsed=state.logs.reduce((s,l)=>s+logCost(l),0);
+  const remaining=state.cycles.filter(c=>c.status!=="completed").flatMap(remainingPlanned);
+  const remainingMg=remaining.reduce((s,p)=>s+amountToMg(p.phase.doseAmount,p.phase.doseUnit),0);
+  const costRemaining=remaining.reduce((s,p)=>s+plannedCost(p),0);
+  const ongoing=state.cycles.some(c=>c.protocolType==="ongoing" && c.status!=="completed");
+  return {takenMg,costUsed,remainingDoses:remaining.length,remainingMg,costRemaining,ongoing};
+}
+function getNextDose(){
+  const nowKey=todayISO()+new Date().toTimeString().slice(0,5);
+  return state.cycles.filter(c=>c.status==="active"||c.status==="planned").flatMap(c=>plannedDosesForCycle(c,todayISO(),toISO(addDays(new Date(),180))))
+    .filter(p=>(p.date+(p.time||"00:00"))>=nowKey && !isPlannedLogged(p))
+    .sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")))[0] || null;
+}
+function cycleEssentials(cycle){
+  const logs=cycleLogs(cycle); const takenMg=logs.reduce((s,l)=>s+amountToMg(l.doseAmount,l.doseUnit),0); const cost=logs.reduce((s,l)=>s+logCost(l),0); const rem=remainingPlanned(cycle); const end=cycleEndDate(cycle); const br=breakInfo(cycle); return {logs,takenMg,cost,rem,end,br};
+}
+
+function renderCalendar(){
+  const y=currentMonth.getFullYear(), m=currentMonth.getMonth();
+  $("monthTitle").textContent=currentMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("dowGrid").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+  const first=new Date(y,m,1); const start=addDays(first,-mondayIndex(first)); let html="";
+  for(let i=0;i<42;i++){
+    const d=addDays(start,i); const iso=toISO(d); const inMonth=d.getMonth()===m; const plans=plannedForDate(iso); const logs=logsForDate(iso); const labels=[];
+    logs.forEach(l=>labels.push({type:l.manualExtra?"extra":"taken",text:`${cycleShort(l.cycleId)} ${formatDose(l.doseAmount,l.doseUnit)}`}));
+    const missed=iso<todayISO()?plans.filter(p=>!isPlannedLogged(p)):[]; missed.forEach(p=>labels.push({type:"missed",text:`${shortName(p.cycle.peptideName)} ${formatDose(p.phase.doseAmount,p.phase.doseUnit)}`}));
+    const upcoming=iso>=todayISO()?plans.filter(p=>!isPlannedLogged(p)):[]; upcoming.forEach(p=>labels.push({type:"planned",text:`${shortName(p.cycle.peptideName)} ${formatDose(p.phase.doseAmount,p.phase.doseUnit)}`}));
+    html+=`<div class="day ${inMonth?"":"muted"} ${iso===todayISO()?"today":""}"><div class="dayNum">${d.getDate()}</div>${labels.slice(0,2).map(x=>`<span class="doseLabel ${x.type}">${escapeHTML(x.text)}</span>`).join("")}${labels.length>2?`<span class="moreLabel">+${labels.length-2}</span>`:""}</div>`;
+  }
+  $("calendarGrid").innerHTML=html;
+}
+function cycleShort(id){ const c=state.cycles.find(x=>x.id===id); return c?shortName(c.peptideName):"Dose"; }
+function shortName(name){ return String(name||"").replace("Ipamorelin","IPA").replace("CJC / ","CJC/").slice(0,12); }
+function formatDose(a,u){ return `${Number(a||0).toString()}${u}`; }
+
+function renderDashboard(){
+  const t=totals(); const next=getNextDose();
+  $("todayBadge").textContent=fmtDate(todayISO());
+  $("essentialStats").innerHTML=[
+    ["mg consumed",t.takenMg.toFixed(2)+" mg","from logged mg/mcg doses","gold"],
+    ["cost used",money(t.costUsed),"calculated from price / 10 mg",""],
+    ["remaining",t.ongoing?`${t.remainingDoses} + ∞`:String(t.remainingDoses),`${t.remainingMg.toFixed(2)} mg left in visible plan`,""],
+    ["cost remaining",t.ongoing?money(t.costRemaining)+" + ∞":money(t.costRemaining),"based on remaining planned doses",""]
+  ].map(s=>`<div class="stat ${s[3]}"><div class="k">${s[0]}</div><div class="v">${s[1]}</div><div class="s">${s[2]}</div></div>`).join("");
+  $("nextDoseBlock").innerHTML=next?`<div class="nextDoseCard"><h2>Next dose</h2><div class="nextMain">${escapeHTML(next.cycle.peptideName)} · ${formatDose(next.phase.doseAmount,next.phase.doseUnit)}</div><div class="nextSub">${fmtDate(next.date)} · ${next.time||"No time"} · ${escapeHTML(next.phase.label)} · ${frequencyLabel(next.phase)}</div></div>`:`<div class="nextDoseCard"><h2>Next dose</h2><div class="nextMain">No upcoming dose</div><div class="nextSub">Nothing planned in the visible schedule.</div></div>`;
+  $("cleanCycleOverview").innerHTML=state.cycles.map(c=>{
+    const e=cycleEssentials(c); const isOngoing=c.protocolType==="ongoing"; const br=e.br;
+    const cycleLine=isOngoing?"Ongoing · no planned end":`Ends ${fmtDate(e.end)} · restart-ready ${fmtDate(br.restartReady)}`;
+    return `<div class="item"><div class="itemTop"><div><strong>${escapeHTML(c.peptideName)}</strong><small>${escapeHTML(c.cycleName)} · ${cycleLine}</small></div><span class="pill ${c.status==="active"?"green":"gold"}">${c.status}</span></div><div class="metaGrid"><div class="meta"><b>Consumed</b><span>${e.takenMg.toFixed(2)} mg</span></div><div class="meta"><b>Cost used</b><span>${money(e.cost)}</span></div><div class="meta"><b>Remaining</b><span>${isOngoing?e.rem.length+" + ∞":e.rem.length}</span></div><div class="meta"><b>Length</b><span>${isOngoing?"∞":Math.max(0,diffDays(c.startDate,e.end)+1)+" days"}</span></div></div></div>`;
+  }).join("") || `<div class="empty">No cycles yet.</div>`;
+}
+
+function renderCycles(){
+  const q=$("cycleSearch").value.toLowerCase(), filter=$("cycleFilter").value, sort=$("cycleSort").value; let arr=[...state.cycles];
+  if(filter!=="all") arr=arr.filter(c=>c.status===filter); if(q) arr=arr.filter(c=>[c.peptideName,c.cycleName,c.goal,c.status,c.notes].join(" ").toLowerCase().includes(q));
+  arr.sort((a,b)=>{ if(sort==="name") return a.peptideName.localeCompare(b.peptideName); if(sort==="status") return a.status.localeCompare(b.status); if(sort==="cost") return cycleEssentials(b).cost-cycleEssentials(a).cost; if(sort==="ending") return (cycleEndDate(a)||"9999").localeCompare(cycleEndDate(b)||"9999"); return b.startDate.localeCompare(a.startDate); });
+  $("cycleList").innerHTML=arr.map(cycleCardHTML).join("") || `<div class="empty">No cycles found.</div>`; refreshCycleSelects();
+}
+function cycleCardHTML(c){ const active=activePhaseOn(c,todayISO()); const e=cycleEssentials(c); const end=e.end; return `<div class="item"><div class="itemTop"><div><strong>${escapeHTML(c.peptideName)} · ${escapeHTML(c.cycleName)}</strong><small>${escapeHTML(c.goal)} · ${escapeHTML(c.status)} · start ${fmtDate(c.startDate)} · ${end?"end "+fmtDate(end):"ongoing"}</small></div><span class="pill ${c.status==="active"?"green":c.status==="completed"?"blue":"gold"}">${c.status}</span></div><div class="metaGrid"><div class="meta"><b>Active dose</b><span>${active?formatDose(active.phase.doseAmount,active.phase.doseUnit):"—"}</span></div><div class="meta"><b>Frequency</b><span>${active?frequencyLabel(active.phase):"—"}</span></div><div class="meta"><b>Used</b><span>${e.takenMg.toFixed(2)} mg</span></div><div class="meta"><b>Cost</b><span>${money(e.cost)}</span></div></div><small>${escapeHTML(c.notes||"No notes.")}</small><div class="btnRow" style="margin-top:10px"><button class="btn small primary" onclick="startLogForCycle('${c.id}')">Log</button><button class="btn small" onclick="editCycle('${c.id}')">Edit</button><button class="btn small" onclick="markCompleted('${c.id}')">Complete</button><button class="btn small danger" onclick="deleteCycle('${c.id}')">Delete</button></div></div>`; }
+function renderPlanner(){
+  $("plannerList").innerHTML=state.cycles.map(c=>{ const active=activePhaseOn(c,todayISO()); const e=cycleEssentials(c); const br=e.br; return `<div class="item"><div class="itemTop"><div><strong>${escapeHTML(c.peptideName)}</strong><small>Start ${fmtDate(c.startDate)} · ${e.end?"End "+fmtDate(e.end):"Ongoing"}${br.restartReady?" · restart-ready "+fmtDate(br.restartReady):""}</small></div><span class="pill gold">${active?escapeHTML(active.phase.label):"No active phase"}</span></div><div class="timeline">${phaseWindows(c).map(w=>`<div class="tl ${active&&active.phase.id===w.phase.id?"active":""}"><strong>${escapeHTML(w.phase.label)}</strong><small>${fmtDate(w.start)} → ${w.end?fmtDate(w.end):"Ongoing"} · ${formatDose(w.phase.doseAmount,w.phase.doseUnit)} · ${frequencyLabel(w.phase)}</small></div>`).join("")}</div></div>`; }).join("") || `<div class="empty">No planner data.</div>`;
+}
+function renderLogs(){
+  $("doseLogList").innerHTML=state.logs.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(l=>`<div class="item"><div class="itemTop"><div><strong>${escapeHTML(cycleName(l.cycleId))} · ${formatDose(l.doseAmount,l.doseUnit)}</strong><small>${fmtDate(l.date)} · ${l.time} · ${escapeHTML(l.phaseLabel||"manual")}</small></div><span class="pill ${l.manualExtra?"blue":"green"}">${l.manualExtra?"extra":"taken"}</span></div><small>${escapeHTML(l.notes||"")} ${l.benefit?"· benefit "+l.benefit+"/10":""}</small><div class="btnRow" style="margin-top:10px"><button class="btn small" onclick="editLog('${l.id}')">Edit</button><button class="btn small danger" onclick="deleteLog('${l.id}')">Delete</button></div></div>`).join("") || `<div class="empty">No dose logs yet.</div>`;
+}
+function renderProgress(){
+  const pics=state.pictures.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  $("beforeAfter").innerHTML=pics.length>=2?`<div class="compare"><div><img src="${pics[0].dataUrl}" alt="Before"><small>Before · ${fmtDate(pics[0].date)}</small></div><div><img src="${pics[pics.length-1].dataUrl}" alt="Latest"><small>Latest · ${fmtDate(pics[pics.length-1].date)}</small></div></div>`:`<div class="empty">Upload at least two pictures for before / after.</div>`;
+  $("progressGallery").innerHTML=pics.slice().reverse().map(picHTML).join("") || `<div class="empty">No pictures yet.</div>`;
+}
+function picHTML(pic){ return `<div class="pic"><img src="${pic.dataUrl}" alt="Progress"><div>${fmtDate(pic.date)}<br>${escapeHTML(cycleName(pic.cycleId))}<br>${escapeHTML(pic.notes||"")}</div><button class="btn small danger" style="margin:0 8px 8px" onclick="deletePicture('${pic.id}')">Delete</button></div>`; }
+function renderAnalysis(){ const t=totals(); const avgBenefit=state.logs.length?(state.logs.reduce((s,l)=>s+Number(l.benefit||0),0)/state.logs.length).toFixed(1):"0.0"; const avgSeverity=state.logs.length?(state.logs.reduce((s,l)=>s+Number(l.severity||0),0)/state.logs.length).toFixed(1):"0.0"; $("analysisText").innerHTML=`<p><b>Badr, essentials:</b> ${t.takenMg.toFixed(2)} mg consumed, ${money(t.costUsed)} used cost, ${t.ongoing?t.remainingDoses+" + ∞":t.remainingDoses} remaining planned doses.</p><p><b>Feedback tracking:</b> average benefit ${avgBenefit}/10 and average side-effect severity ${avgSeverity}/5.</p><p><b>Pictures:</b> ${state.pictures.length} saved locally.</p>`; }
+function renderCharts(){ if(typeof Chart==="undefined") return; const text=getComputedStyle(document.body).getPropertyValue("--muted"), grid=getComputedStyle(document.body).getPropertyValue("--line"); makeChart("costChart","bar",{labels:state.cycles.map(c=>c.peptideName),datasets:[{label:"Cost used €",data:state.cycles.map(c=>Number(cycleEssentials(c).cost.toFixed(2)))}]},text,grid); }
+function makeChart(id,type,data,textColor,gridColor){ const canvas=$(id); if(!canvas) return; if(charts[id]) charts[id].destroy(); charts[id]=new Chart(canvas,{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:textColor}}},scales:{x:{ticks:{color:textColor},grid:{color:gridColor}},y:{ticks:{color:textColor},grid:{color:gridColor}}}}}); }
+function renderAll(){ applyTheme(); renderCalendar(); renderDashboard(); renderCycles(); renderPlanner(); renderLogs(); renderProgress(); renderAnalysis(); setTimeout(renderCharts,60); }
+
+function phaseHTML(p={}){ const id=p.id||uid(); return `<div class="phaseBox" data-phase-id="${id}"><div class="phaseHeader"><strong>Dose phase</strong><button type="button" class="btn small danger removePhase">Remove</button></div><div class="grid2"><div class="field"><label>Phase label</label><input class="phLabel" value="${escapeHTML(p.label||"Intro")}" /></div><div class="field"><label>Duration in weeks</label><input class="phDuration" type="number" min="1" step="1" value="${p.durationWeeks||2}" /></div><div class="field"><label>Dose amount</label><input class="phDose" type="number" step="0.001" value="${p.doseAmount||250}" /></div><div class="field"><label>Dose unit</label><select class="phUnit">${["mcg","mg","IU","ml","units"].map(u=>`<option ${u===(p.doseUnit||"mcg")?"selected":""}>${u}</option>`).join("")}</select></div><div class="field"><label>Frequency</label><select class="phFreq">${[["daily","Daily"],["2xday","2x/day"],["5outof7","5 out of 7"],["3xweek","3x/week"],["weekly","Weekly exact day"],["custom","Custom/manual"]].map(([v,n])=>`<option value="${v}" ${v===(p.frequency||"5outof7")?"selected":""}>${n}</option>`).join("")}</select></div><div class="field"><label>Weekly exact weekday</label><select class="phWeekday">${["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map(d=>`<option ${d===(p.weekday||"Tuesday")?"selected":""}>${d}</option>`).join("")}</select></div><div class="field"><label>Time</label><input class="phTime" type="time" value="${p.time||"08:00"}" /></div><div class="field"><label>Ongoing final phase</label><select class="phOngoing"><option value="false" ${!p.ongoing?"selected":""}>No</option><option value="true" ${p.ongoing?"selected":""}>Yes</option></select></div><div class="field" style="grid-column:1/-1"><label>Phase note</label><textarea class="phNote">${escapeHTML(p.note||"")}</textarea></div></div></div>`; }
+function collectPhases(){ return [...document.querySelectorAll(".phaseBox")].map(box=>({id:box.dataset.phaseId||uid(),label:box.querySelector(".phLabel").value.trim()||"Dose phase",durationWeeks:Number(box.querySelector(".phDuration").value||1),doseAmount:Number(box.querySelector(".phDose").value||0),doseUnit:box.querySelector(".phUnit").value,frequency:box.querySelector(".phFreq").value,weekday:box.querySelector(".phWeekday").value,time:box.querySelector(".phTime").value,ongoing:box.querySelector(".phOngoing").value==="true",note:box.querySelector(".phNote").value.trim()})); }
+async function saveCycle(e){ e.preventDefault(); const id=$("cycleId").value||uid(); const cycle={id,peptideName:$("peptideName").value.trim(),cycleName:$("cycleName").value.trim(),startDate:$("startDate").value,protocolType:$("protocolType").value,breakWeeks:Number($("breakWeeks").value||0),pricePer10mg:Number($("pricePer10mg").value||0),supplier:$("supplier").value.trim(),goal:$("goal").value,status:$("status").value,notes:$("cycleNotes").value.trim(),sideEffects:$("cycleSideEffects").value.trim(),benefits:$("cycleBenefits").value.trim(),phases:collectPhases()}; if(!cycle.phases.length){alert("Add at least one dose phase.");return;} const idx=state.cycles.findIndex(c=>c.id===id); if(idx>=0) state.cycles[idx]=cycle; else state.cycles.push(cycle); await saveCyclePictures(id); saveState(); resetCycleForm(); renderAll(); toast("Cycle saved."); }
+async function saveCyclePictures(cycleId){ for(const file of [...$("cyclePictures").files]){ const dataUrl=await compressImage(file); state.pictures.push({id:uid(),cycleId,date:todayISO(),notes:"Uploaded from cycle builder",dataUrl}); } $("cyclePictures").value=""; }
+function editCycle(id){ const c=state.cycles.find(x=>x.id===id); if(!c)return; $("cycleId").value=c.id; $("peptideName").value=c.peptideName; $("cycleName").value=c.cycleName; $("startDate").value=c.startDate; $("protocolType").value=c.protocolType; $("breakWeeks").value=c.breakWeeks; $("pricePer10mg").value=c.pricePer10mg; $("supplier").value=c.supplier; $("goal").value=c.goal; $("status").value=c.status; $("cycleNotes").value=c.notes; $("cycleSideEffects").value=c.sideEffects; $("cycleBenefits").value=c.benefits; $("phaseList").innerHTML=c.phases.map(phaseHTML).join(""); openTab("cycles"); window.scrollTo({top:0,behavior:"smooth"}); }
+function deleteCycle(id){ if(!confirm("Delete this cycle and its logs?"))return; state.cycles=state.cycles.filter(c=>c.id!==id); state.logs=state.logs.filter(l=>l.cycleId!==id); state.pictures=state.pictures.filter(p=>p.cycleId!==id); saveState(); renderAll(); toast("Cycle deleted."); }
+function markCompleted(id){ const c=state.cycles.find(x=>x.id===id); if(!c)return; c.status="completed"; saveState(); renderAll(); toast("Marked completed."); }
+function resetCycleForm(){ $("cycleForm").reset(); $("cycleId").value=""; $("startDate").value=todayISO(); $("phaseList").innerHTML=phaseHTML({label:"Intro",durationWeeks:2,doseAmount:250,doseUnit:"mcg",frequency:"5outof7",weekday:"Tuesday",time:"08:00",ongoing:false}); }
+function refreshCycleSelects(){ const opts=state.cycles.map(c=>`<option value="${c.id}">${escapeHTML(c.peptideName)} · ${escapeHTML(c.cycleName)}</option>`).join(""); $("logCycle").innerHTML=opts; $("picCycle").innerHTML=`<option value="">Unlinked</option>`+opts; }
+function updateLogAutofill(){ const c=state.cycles.find(x=>x.id===$("logCycle").value), date=$("logDate").value||todayISO(); if(!c)return; const active=activePhaseOn(c,date); if(active){ $("logPhase").value=active.phase.label; $("logDose").value=active.phase.doseAmount; $("logUnit").value=active.phase.doseUnit; } else { $("logPhase").value="Manual / extra"; } }
+function saveLog(e){ e.preventDefault(); const c=state.cycles.find(x=>x.id===$("logCycle").value); const active=c?activePhaseOn(c,$("logDate").value):null; const id=$("logId").value||uid(); const log={id,cycleId:$("logCycle").value,date:$("logDate").value,time:$("logTime").value,phaseId:active?active.phase.id:"",phaseLabel:$("logPhase").value,doseAmount:Number($("logDose").value||0),doseUnit:$("logUnit").value,notes:$("logNotes").value.trim(),sideEffects:$("logSideEffects").value.trim(),severity:Number($("logSeverity").value||0),benefit:Number($("logBenefit").value||0),manualExtra:!active}; const idx=state.logs.findIndex(l=>l.id===id); if(idx>=0) state.logs[idx]=log; else state.logs.push(log); saveState(); resetLogForm(); renderAll(); toast("Dose logged."); }
+function resetLogForm(){ $("logForm").reset(); $("logId").value=""; $("logDate").value=todayISO(); $("logTime").value=new Date().toTimeString().slice(0,5); refreshCycleSelects(); updateLogAutofill(); }
+function startLogForCycle(id){ openTab("log"); $("logCycle").value=id; $("logDate").value=todayISO(); $("logTime").value=new Date().toTimeString().slice(0,5); updateLogAutofill(); }
+function editLog(id){ const l=state.logs.find(x=>x.id===id); if(!l)return; openTab("log"); $("logId").value=l.id; $("logDate").value=l.date; $("logTime").value=l.time; $("logCycle").value=l.cycleId; $("logPhase").value=l.phaseLabel; $("logDose").value=l.doseAmount; $("logUnit").value=l.doseUnit; $("logNotes").value=l.notes; $("logSideEffects").value=l.sideEffects; $("logSeverity").value=l.severity; $("logBenefit").value=l.benefit; }
+function deleteLog(id){ if(!confirm("Delete this dose log?"))return; state.logs=state.logs.filter(l=>l.id!==id); saveState(); renderAll(); toast("Dose log deleted."); }
+async function savePicture(e){ e.preventDefault(); const file=$("picFile").files[0]; if(!file)return; const dataUrl=await compressImage(file); state.pictures.push({id:uid(),cycleId:$("picCycle").value,date:$("picDate").value,notes:$("picNotes").value.trim(),dataUrl}); $("pictureForm").reset(); $("picDate").value=todayISO(); saveState(); renderAll(); toast("Picture saved."); }
+function deletePicture(id){ if(!confirm("Delete this picture?"))return; state.pictures=state.pictures.filter(p=>p.id!==id); saveState(); renderAll(); toast("Picture deleted."); }
+function compressImage(file){ return new Promise(resolve=>{ const reader=new FileReader(); reader.onload=e=>{ const img=new Image(); img.onload=()=>{ const max=900; let w=img.width,h=img.height; if(w>h&&w>max){h=Math.round(h*max/w);w=max;} else if(h>max){w=Math.round(w*max/h);h=max;} const canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h; canvas.getContext("2d").drawImage(img,0,0,w,h); resolve(canvas.toDataURL("image/jpeg",.74)); }; img.onerror=()=>resolve(e.target.result); img.src=e.target.result; }; reader.readAsDataURL(file); }); }
+function exportJSON(){ downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"badr-peptide-tracker-backup.json"); }
+function importJSON(e){ const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{ try{ const data=JSON.parse(reader.result); if(!Array.isArray(data.cycles)) throw new Error("Invalid backup file."); state=data; state.settings ||= {theme:"dark"}; state.logs ||= []; state.pictures ||= []; saveState(); renderAll(); toast("Backup imported."); }catch(err){ showError("Import failed: "+err.message); } }; reader.readAsText(file); e.target.value=""; }
+function downloadReport(){ const t=totals(); let txt=`Badr Peptide Tracker\nGenerated: ${new Date().toLocaleString()}\n\nTotal mg consumed: ${t.takenMg.toFixed(2)} mg\nCost used: ${money(t.costUsed)}\nRemaining doses: ${t.ongoing?t.remainingDoses+" + ∞":t.remainingDoses}\nCost remaining: ${t.ongoing?money(t.costRemaining)+" + ∞":money(t.costRemaining)}\n\nSafety note: This is a tracking insight, not medical advice. Discuss dosage, combinations, side effects, ongoing use and cycle length with a qualified medical professional.\n\n`; state.cycles.forEach(c=>{ const e=cycleEssentials(c); txt+=`${c.peptideName} — ${c.cycleName}\nStatus: ${c.status}\nConsumed: ${e.takenMg.toFixed(2)} mg\nCost used: ${money(e.cost)}\nEnd: ${e.end||"ongoing"}\n\n`; }); downloadBlob(new Blob([txt],{type:"text/plain"}),"badr-peptide-tracker-report.txt"); }
+function downloadBlob(blob,filename){ const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }
+function reloadSamples(){ if(!confirm("Reload sample data? This replaces current clean tracker data."))return; state=sampleData(); saveState(); renderAll(); toast("Sample data reloaded."); }
+function clearAll(){ if(!confirm("Clear all local data from this device?"))return; localStorage.removeItem(STORAGE_KEY); state={settings:{theme:"dark"},cycles:[],logs:[],pictures:[]}; saveState(); renderAll(); toast("All data cleared."); }
+function toggleTheme(){ state.settings.theme=state.settings.theme==="light"?"dark":"light"; saveState(); renderAll(); }
+function applyTheme(){ document.body.classList.toggle("light",state.settings.theme==="light"); }
+function openTab(tab){ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active")); $(tab).classList.add("active"); document.querySelectorAll(".navBtn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab)); setTimeout(renderCharts,80); }
+function bindEvents(){ document.querySelectorAll(".navBtn").forEach(btn=>btn.addEventListener("click",()=>openTab(btn.dataset.tab))); $("prevMonth").addEventListener("click",()=>{currentMonth.setMonth(currentMonth.getMonth()-1);renderCalendar();}); $("nextMonth").addEventListener("click",()=>{currentMonth.setMonth(currentMonth.getMonth()+1);renderCalendar();}); $("cycleForm").addEventListener("submit",saveCycle); $("addPhase").addEventListener("click",()=>$("phaseList").insertAdjacentHTML("beforeend",phaseHTML())); $("phaseList").addEventListener("click",e=>{ if(e.target.classList.contains("removePhase")) e.target.closest(".phaseBox").remove(); }); $("resetCycleForm").addEventListener("click",resetCycleForm); $("reloadSamples1").addEventListener("click",reloadSamples); $("reloadSamples2").addEventListener("click",reloadSamples); ["cycleSearch","cycleFilter","cycleSort"].forEach(id=>$(id).addEventListener("input",renderCycles)); $("logForm").addEventListener("submit",saveLog); $("resetLogForm").addEventListener("click",resetLogForm); ["logCycle","logDate"].forEach(id=>$(id).addEventListener("change",updateLogAutofill)); $("pictureForm").addEventListener("submit",savePicture); $("exportBtn").addEventListener("click",exportJSON); $("importFile").addEventListener("change",importJSON); $("reportBtn").addEventListener("click",downloadReport); $("themeBtn").addEventListener("click",toggleTheme); $("clearBtn").addEventListener("click",clearAll); }
+function init(){ loadState(); bindEvents(); resetCycleForm(); resetLogForm(); $("picDate").value=todayISO(); renderAll(); }
+window.editCycle=editCycle; window.deleteCycle=deleteCycle; window.markCompleted=markCompleted; window.startLogForCycle=startLogForCycle; window.editLog=editLog; window.deleteLog=deleteLog; window.deletePicture=deletePicture;
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
